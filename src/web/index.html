@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Shop Nước Hoa Cao Cấp</title>
+
+<style>
+body { font-family: Arial, sans-serif; margin:0; background:#f9f9f9; }
+header { background:#1e88e5; color:white; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; }
+header h1 { margin:0; font-size:24px; }
+
+#products { display:grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap:20px; padding:20px; }
+
+.product { background:white; padding:15px; border-radius:10px; box-shadow:0 3px 6px rgba(0,0,0,0.1); display:flex; flex-direction:column; }
+.product img { width:100%; height:180px; object-fit:cover; border-radius:8px; }
+.product h3 { margin:10px 0 5px; font-size:18px; }
+.product p { margin:0 0 10px; font-weight:bold; color:#1e88e5; }
+.product button { background:#1e88e5; color:white; border:none; padding:10px; border-radius:6px; cursor:pointer; font-size:14px; }
+
+#cart { position:fixed; top:70px; right:0; width:320px; background:white; height:calc(100% - 70px); padding:20px; box-shadow:-3px 0 6px rgba(0,0,0,0.1); overflow-y:auto; }
+#cart h2 { margin-top:0; }
+#cart ul { list-style:none; padding:0; margin:0; }
+#cart li { display:flex; justify-content:space-between; margin-bottom:12px; }
+#cart li button { background:#e53935; padding:3px 6px; border:none; color:white; border-radius:3px; cursor:pointer; }
+
+#checkout { margin-top:10px; background:#1976d2; width:100%; padding:12px; color:white; border:none; border-radius:6px; cursor:pointer; font-size:16px; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>💎 SHOP NƯỚC HOA CAO CẤP</h1>
+  <div>🛒 Giỏ hàng</div>
+</header>
+
+<div id="products"></div>
+
+<div id="cart">
+  <h2>Giỏ hàng</h2>
+  <ul id="cartItems"></ul>
+  <p><strong>Tổng tiền:</strong> <span id="total">0</span> VNĐ</p>
+  <button id="checkout">Thanh toán</button>
+</div>
+
+<script>
+const perfumes = [
+  { id: 1, name: "Dior Sauvage", price: 3200000, img: "https://picsum.photos/200/200?perfume1" },
+  { id: 2, name: "Chanel Bleu de Chanel", price: 3500000, img: "https://picsum.photos/200/200?perfume2" },
+  { id: 3, name: "Yves Saint Laurent La Nuit", price: 2900000, img: "https://picsum.photos/200/200?perfume3" },
+  { id: 4, name: "Tom Ford Black Orchid", price: 4800000, img: "https://picsum.photos/200/200?perfume4" },
+  { id: 5, name: "Acqua di Gio", price: 3100000, img: "https://picsum.photos/200/200?perfume5" },
+  { id: 6, name: "Creed Aventus", price: 8200000, img: "https://picsum.photos/200/200?perfume6" },
+  { id: 7, name: "Paco Rabanne 1 Million", price: 2700000, img: "https://picsum.photos/200/200?perfume7" },
+  { id: 8, name: "Versace Eros", price: 3000000, img: "https://picsum.photos/200/200?perfume8" },
+  { id: 9, name: "Gucci Guilty", price: 2900000, img: "https://picsum.photos/200/200?perfume9" },
+  { id: 10, name: "Hugo Boss Bottled", price: 2500000, img: "https://picsum.photos/200/200?perfume10" },
+  { id: 11, name: "Armani Code", price: 3400000, img: "https://picsum.photos/200/200?perfume11" },
+  { id: 12, name: "Burberry Brit", price: 2200000, img: "https://picsum.photos/200/200?perfume12" },
+  { id: 13, name: "Jean Paul Gaultier Le Male", price: 3100000, img: "https://picsum.photos/200/200?perfume13" },
+  { id: 14, name: "Dolce & Gabbana Light Blue", price: 2700000, img: "https://picsum.photos/200/200?perfume14" },
+  { id: 15, name: "Hermes Terre d’Hermes", price: 4800000, img: "https://picsum.photos/200/200?perfume15" },
+  { id: 16, name: "Givenchy Gentlemen", price: 3600000, img: "https://picsum.photos/200/200?perfume16" },
+  { id: 17, name: "Versace Dylan Blue", price: 4000000, img: "https://picsum.photos/200/200?perfume17" },
+  { id: 18, name: "Mont Blanc Explorer", price: 3300000, img: "https://picsum.photos/200/200?perfume18" },
+  { id: 19, name: "Bvlgari Man in Black", price: 4500000, img: "https://picsum.photos/200/200?perfume19" },
+  { id: 20, name: "Viktor & Rolf Spicebomb", price: 3700000, img: "https://picsum.photos/200/200?perfume20" },
+  { id: 21, name: "Calvin Klein Eternity", price: 2800000, img: "https://picsum.photos/200/200?perfume21" },
+  { id: 22, name: "Jo Malone Wood Sage & Sea Salt", price: 5200000, img: "https://picsum.photos/200/200?perfume22" },
+  { id: 23, name: "Maison Margiela Replica", price: 4800000, img: "https://picsum.photos/200/200?perfume23" },
+  { id: 24, name: "Le Labo Santal 33", price: 8500000, img: "https://picsum.photos/200/200?perfume24" },
+  { id: 25, name: "Tommy Hilfiger Tommy", price: 2100000, img: "https://picsum.photos/200/200?perfume25" },
+  { id: 26, name: "Chanel No.5", price: 9000000, img: "https://picsum.photos/200/200?perfume26" },
+  { id: 27, name: "Dior J’adore", price: 8800000, img: "https://picsum.photos/200/200?perfume27" }
+];
+
+let cart = [];
+
+const productsDiv = document.getElementById("products");
+const cartItems = document.getElementById("cartItems");
+const totalEl = document.getElementById("total");
+
+/* HIỂN THỊ SẢN PHẨM */
+perfumes.forEach(p => {
+  const div = document.createElement("div");
+  div.className = "product";
+  div.innerHTML = `
+    <img src="${p.img}">
+    <h3>${p.name}</h3>
+    <p>${p.price.toLocaleString()} VNĐ</p>
+    <button onclick="addToCart(${p.id})">Thêm vào giỏ</button>
+  `;
+  productsDiv.appendChild(div);
+});
+
+/* THÊM GIỎ */
+function addToCart(id) {
+  const p = perfumes.find(x => x.id === id);
+  cart.push(p);
+  renderCart();
+}
+
+/* XOÁ GIỎ */
+function removeItem(index) {
+  cart.splice(index, 1);
+  renderCart();
+}
+
+/* HIỂN THỊ GIỎ */
+function renderCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += item.price;
+    const li = document.createElement("li");
+    li.innerHTML = `
+      ${item.name}
+      <button onclick="removeItem(${index})">X</button>
+    `;
+    cartItems.appendChild(li);
+  });
+
+  totalEl.innerText = total.toLocaleString();
+}
+
+/* THANH TOÁN */
+document.getElementById("checkout").onclick = () => {
+  if(cart.length === 0){
+    alert("Giỏ hàng đang trống!");
+    return;
+  }
+  alert("Thanh toán thành công! 💎");
+  cart = [];
+  renderCart();
+};
+</script>
+
+</body>
+</html>
